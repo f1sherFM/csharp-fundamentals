@@ -6,7 +6,7 @@
 
 1. Создать репозиторий (предлагаемое имя `csharp-fundamentals`), перенести содержимое пакета в его корень.
 2. Передать агенту `MASTER_SPECIFICATION.md` и указать прочитать связанные файлы. Агент разрабатывает LMS, не проходит курс за студента.
-3. В проект ChatGPT C# добавить `docs/SYLLABUS.md`, `COURSE_RULES.md`, `ASSESSMENT.md`, `ACADEMIC_INTEGRITY.md`, `SCHEDULE.md`, `AI_PROTOCOL.md` и при необходимости `content/curriculum.json`. Использовать шаблоны чатов из `CHAT_WORKFLOW.md`.
+3. В проект ChatGPT C# добавить `docs/SYLLABUS.md`, `docs/COURSE_RULES.md`, `docs/ASSESSMENT.md`, `docs/ACADEMIC_INTEGRITY.md`, `docs/SCHEDULE.md`, `docs/AI_PROTOCOL.md` и при необходимости `content/curriculum.json`. Использовать шаблоны чатов из `docs/CHAT_WORKFLOW.md`.
 4. Выбрать дату старта и часовой пояс в приложении. До запуска можно начать обучение в чате; перенос результатов предусмотрен протоколом.
 
 | Файл | Назначение |
