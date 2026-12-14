@@ -1,0 +1,32 @@
+const files = __FILES__
+const root = self.registration.scope
+const prefix = 'csharp-fundamentals:' + root + ':'
+const current = prefix + '__VERSION__'
+
+// An update waits until all tabs using the previous version are closed.
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(current).then(cache => cache.addAll(
+    Object.entries(files).map(([name, integrity]) =>
+      new Request(new URL(name, root), { integrity, cache: 'reload' })
+    )
+  )))
+})
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const old = (await caches.keys()).filter(key => key.startsWith(prefix) && key !== current)
+    await Promise.all(old.map(key => caches.delete(key)))
+    await self.clients.claim()
+  })())
+})
+
+self.addEventListener('fetch', event => {
+  const request = event.request
+  if (request.method !== 'GET' || !request.url.startsWith(root)) return
+  const path = request.url.slice(root.length).split(/[?#]/)[0]
+  const name = path === '' ? 'index.html' : path
+  if (!Object.hasOwn(files, name)) return
+  event.respondWith(caches.open(current).then(async cache =>
+    (await cache.match(new URL(name, root))) || fetch(request)
+  ))
+})
