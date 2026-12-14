@@ -1,0 +1,1269 @@
+{
+  "schemaVersion": 1,
+  "courseId": "csharp-fundamentals",
+  "curriculumVersion": "1.0.0",
+  "title": "C# для программиста",
+  "defaultStartDate": "2026-12-14",
+  "modules": [
+    {
+      "id": "M01",
+      "title": "Основы программирования на C#",
+      "outcome": "Создавать консольные приложения с вводом, вычислениями, ветвлениями и циклами.",
+      "weeks": [
+        {
+          "number": 1,
+          "absoluteWeek": 1,
+          "lessons": [
+            {
+              "id": "M01-L01",
+              "title": "C#, .NET и первая программа",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M01-P01",
+                  "title": "Вывод нескольких строк"
+                },
+                {
+                  "id": "M01-P02",
+                  "title": "Исправление синтаксиса"
+                },
+                {
+                  "id": "M01-P03",
+                  "title": "Порядок выполнения"
+                }
+              ]
+            },
+            {
+              "id": "M01-L02",
+              "title": "Переменные, литералы и встроенные типы",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M01-P04",
+                  "title": "Объявление переменных"
+                },
+                {
+                  "id": "M01-P05",
+                  "title": "Границы int"
+                },
+                {
+                  "id": "M01-P06",
+                  "title": "Выбор типов"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M01-LAB01",
+            "title": "Визитная карточка: переменные и форматированный вывод",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 2,
+          "absoluteWeek": 2,
+          "lessons": [
+            {
+              "id": "M01-L03",
+              "title": "Выражения, операторы и арифметика",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M01-P07",
+                  "title": "Целочисленное деление"
+                },
+                {
+                  "id": "M01-P08",
+                  "title": "Приоритет операций"
+                },
+                {
+                  "id": "M01-P09",
+                  "title": "Остаток от деления"
+                }
+              ]
+            },
+            {
+              "id": "M01-L04",
+              "title": "Ввод, преобразования и TryParse",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M01-P10",
+                  "title": "Чтение числа"
+                },
+                {
+                  "id": "M01-P11",
+                  "title": "Проверка TryParse"
+                },
+                {
+                  "id": "M01-P12",
+                  "title": "Конвертация единиц"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M01-LAB02",
+            "title": "Калькулятор стоимости: ввод, расчёт, проверка данных",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 3,
+          "absoluteWeek": 3,
+          "lessons": [
+            {
+              "id": "M01-L05",
+              "title": "Логические выражения и if/else",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M01-P13",
+                  "title": "Проверка диапазона"
+                },
+                {
+                  "id": "M01-P14",
+                  "title": "Составное условие"
+                },
+                {
+                  "id": "M01-P15",
+                  "title": "Ветвление по знаку"
+                }
+              ]
+            },
+            {
+              "id": "M01-L06",
+              "title": "switch и проверка условий",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M01-P16",
+                  "title": "Выбор команды"
+                },
+                {
+                  "id": "M01-P17",
+                  "title": "Категория оценки"
+                },
+                {
+                  "id": "M01-P18",
+                  "title": "Граничные случаи"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M01-LAB03",
+            "title": "Тарифный калькулятор: несколько правил и неверный ввод",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 4,
+          "absoluteWeek": 4,
+          "lessons": [
+            {
+              "id": "M01-L07",
+              "title": "Циклы while, do/while, for",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M01-P19",
+                  "title": "Сумма диапазона"
+                },
+                {
+                  "id": "M01-P20",
+                  "title": "Повторный ввод"
+                },
+                {
+                  "id": "M01-P21",
+                  "title": "Подсчёт цифр"
+                }
+              ]
+            },
+            {
+              "id": "M01-L08",
+              "title": "Вложенные циклы, break и continue",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M01-P22",
+                  "title": "Таблица умножения"
+                },
+                {
+                  "id": "M01-P23",
+                  "title": "Поиск первого делителя"
+                },
+                {
+                  "id": "M01-P24",
+                  "title": "Меню в цикле"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M01-LAB04",
+            "title": "Консольное меню: повторение операций до выхода",
+            "estimatedMinutes": 60
+          }
+        }
+      ],
+      "exam": {
+        "id": "M01-EXAM",
+        "title": "Консольные вычисления, ветвления и циклы",
+        "scope": "Ввод/вывод, валидация, вычисления, меню или цикл",
+        "week": 4,
+        "minutes": 60
+      }
+    },
+    {
+      "id": "M02",
+      "title": "Массивы, строки и методы",
+      "outcome": "Обрабатывать последовательности, декомпозировать задачи и применять простые алгоритмы.",
+      "weeks": [
+        {
+          "number": 1,
+          "absoluteWeek": 5,
+          "lessons": [
+            {
+              "id": "M02-L01",
+              "title": "Одномерные массивы и индексы",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M02-P01",
+                  "title": "Заполнение массива"
+                },
+                {
+                  "id": "M02-P02",
+                  "title": "Сумма и среднее"
+                },
+                {
+                  "id": "M02-P03",
+                  "title": "Минимум и максимум"
+                }
+              ]
+            },
+            {
+              "id": "M02-L02",
+              "title": "Перебор, поиск, сортировка и сложность",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M02-P04",
+                  "title": "Линейный поиск"
+                },
+                {
+                  "id": "M02-P05",
+                  "title": "Ручная сортировка"
+                },
+                {
+                  "id": "M02-P06",
+                  "title": "Подсчёт совпадений"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M02-LAB01",
+            "title": "Анализатор числовых данных",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 2,
+          "absoluteWeek": 6,
+          "lessons": [
+            {
+              "id": "M02-L03",
+              "title": "Двумерные и ступенчатые массивы",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M02-P07",
+                  "title": "Суммы строк"
+                },
+                {
+                  "id": "M02-P08",
+                  "title": "Диагональ матрицы"
+                },
+                {
+                  "id": "M02-P09",
+                  "title": "Поиск элемента"
+                }
+              ]
+            },
+            {
+              "id": "M02-L04",
+              "title": "Строки, char и неизменяемость string",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M02-P10",
+                  "title": "Подсчёт символов"
+                },
+                {
+                  "id": "M02-P11",
+                  "title": "Проверка палиндрома"
+                },
+                {
+                  "id": "M02-P12",
+                  "title": "Разбиение строки"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M02-LAB02",
+            "title": "Консольный анализатор текста",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 3,
+          "absoluteWeek": 7,
+          "lessons": [
+            {
+              "id": "M02-L05",
+              "title": "Методы, параметры и возвращаемые значения",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M02-P13",
+                  "title": "Функция максимума"
+                },
+                {
+                  "id": "M02-P14",
+                  "title": "Декомпозиция калькулятора"
+                },
+                {
+                  "id": "M02-P15",
+                  "title": "Возврат результата"
+                }
+              ]
+            },
+            {
+              "id": "M02-L06",
+              "title": "Области видимости, перегрузка, ref/out",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M02-P16",
+                  "title": "Перегрузка"
+                },
+                {
+                  "id": "M02-P17",
+                  "title": "Выходной параметр"
+                },
+                {
+                  "id": "M02-P18",
+                  "title": "Изменение значения через ref"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M02-LAB03",
+            "title": "Модульный калькулятор с проверкой ввода",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 4,
+          "absoluteWeek": 8,
+          "lessons": [
+            {
+              "id": "M02-L07",
+              "title": "Рекурсия и стек вызовов",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M02-P19",
+                  "title": "Факториал с ограничением"
+                },
+                {
+                  "id": "M02-P20",
+                  "title": "Рекурсивная сумма"
+                },
+                {
+                  "id": "M02-P21",
+                  "title": "Базовый случай"
+                }
+              ]
+            },
+            {
+              "id": "M02-L08",
+              "title": "Алгоритмический практикум и отладка",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M02-P22",
+                  "title": "Двоичный поиск"
+                },
+                {
+                  "id": "M02-P23",
+                  "title": "Трассировка цикла"
+                },
+                {
+                  "id": "M02-P24",
+                  "title": "Исправление ошибки индекса"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M02-LAB04",
+            "title": "Поиск и сортировка набора данных с тестовыми случаями",
+            "estimatedMinutes": 60
+          }
+        }
+      ],
+      "exam": {
+        "id": "M02-EXAM",
+        "title": "Алгоритмы и методы",
+        "scope": "Обработка массива/строки, отдельные методы, граничные случаи",
+        "week": 4,
+        "minutes": 60
+      }
+    },
+    {
+      "id": "M03",
+      "title": "Объектно-ориентированное программирование",
+      "outcome": "Проектировать небольшие модели предметной области с инкапсуляцией и полиморфизмом.",
+      "weeks": [
+        {
+          "number": 1,
+          "absoluteWeek": 9,
+          "lessons": [
+            {
+              "id": "M03-L01",
+              "title": "Классы, объекты, поля и свойства",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M03-P01",
+                  "title": "Создание класса"
+                },
+                {
+                  "id": "M03-P02",
+                  "title": "Независимые объекты"
+                },
+                {
+                  "id": "M03-P03",
+                  "title": "Свойство с проверкой"
+                }
+              ]
+            },
+            {
+              "id": "M03-L02",
+              "title": "Конструкторы, this, static и инварианты",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M03-P04",
+                  "title": "Конструктор"
+                },
+                {
+                  "id": "M03-P05",
+                  "title": "Статический счётчик"
+                },
+                {
+                  "id": "M03-P06",
+                  "title": "Защита инварианта"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M03-LAB01",
+            "title": "Модель банковского счёта без реальных платежей",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 2,
+          "absoluteWeek": 10,
+          "lessons": [
+            {
+              "id": "M03-L03",
+              "title": "Инкапсуляция и модификаторы доступа",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M03-P07",
+                  "title": "Закрытое поле"
+                },
+                {
+                  "id": "M03-P08",
+                  "title": "Read-only свойство"
+                },
+                {
+                  "id": "M03-P09",
+                  "title": "Проверка состояния"
+                }
+              ]
+            },
+            {
+              "id": "M03-L04",
+              "title": "Композиция и отношения объектов",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M03-P10",
+                  "title": "Композиция объектов"
+                },
+                {
+                  "id": "M03-P11",
+                  "title": "Массив объектов"
+                },
+                {
+                  "id": "M03-P12",
+                  "title": "Делегирование операции"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M03-LAB02",
+            "title": "Каталог книг с классами Book и Catalog",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 3,
+          "absoluteWeek": 11,
+          "lessons": [
+            {
+              "id": "M03-L05",
+              "title": "Наследование и virtual/override",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M03-P13",
+                  "title": "Базовый и производный класс"
+                },
+                {
+                  "id": "M03-P14",
+                  "title": "Переопределение"
+                },
+                {
+                  "id": "M03-P15",
+                  "title": "Полиморфный вызов"
+                }
+              ]
+            },
+            {
+              "id": "M03-L06",
+              "title": "Абстрактные классы и интерфейсы",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M03-P16",
+                  "title": "Реализация интерфейса"
+                },
+                {
+                  "id": "M03-P17",
+                  "title": "Абстрактный метод"
+                },
+                {
+                  "id": "M03-P18",
+                  "title": "Выбор композиции"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M03-LAB03",
+            "title": "Система уведомлений с несколькими реализациями без сети",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 4,
+          "absoluteWeek": 12,
+          "lessons": [
+            {
+              "id": "M03-L07",
+              "title": "Перегрузка, переопределение и равенство",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M03-P19",
+                  "title": "Сравнение ссылок"
+                },
+                {
+                  "id": "M03-P20",
+                  "title": "Переопределение ToString"
+                },
+                {
+                  "id": "M03-P21",
+                  "title": "Перегрузка метода"
+                }
+              ]
+            },
+            {
+              "id": "M03-L08",
+              "title": "Проектирование классов и рефакторинг",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M03-P22",
+                  "title": "Поиск нарушений инкапсуляции"
+                },
+                {
+                  "id": "M03-P23",
+                  "title": "Устранение дублирования"
+                },
+                {
+                  "id": "M03-P24",
+                  "title": "Обоснование структуры"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M03-LAB04",
+            "title": "Консольная система учёта учебных задач",
+            "estimatedMinutes": 60
+          }
+        }
+      ],
+      "exam": {
+        "id": "M03-EXAM",
+        "title": "Проектирование объектов",
+        "scope": "Классы с инвариантами, композиция/полиморфизм, объяснение модели",
+        "week": 4,
+        "minutes": 60
+      }
+    },
+    {
+      "id": "M04",
+      "title": "Система типов, память и .NET",
+      "outcome": "Объяснять модель выполнения, копирование и жизненный цикл объектов без ложных упрощений.",
+      "weeks": [
+        {
+          "number": 1,
+          "absoluteWeek": 13,
+          "lessons": [
+            {
+              "id": "M04-L01",
+              "title": "CLR, CIL, JIT, SDK и runtime",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M04-P01",
+                  "title": "Различие SDK/runtime"
+                },
+                {
+                  "id": "M04-P02",
+                  "title": "Сборка проекта"
+                },
+                {
+                  "id": "M04-P03",
+                  "title": "Трассировка выполнения"
+                }
+              ]
+            },
+            {
+              "id": "M04-L02",
+              "title": "Значимые и ссылочные типы, семантика копирования",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M04-P04",
+                  "title": "Копирование int"
+                },
+                {
+                  "id": "M04-P05",
+                  "title": "Копирование ссылки"
+                },
+                {
+                  "id": "M04-P06",
+                  "title": "Мутация объекта"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M04-LAB01",
+            "title": "Эксперименты с копированием и отчёт о наблюдениях",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 2,
+          "absoluteWeek": 14,
+          "lessons": [
+            {
+              "id": "M04-L03",
+              "title": "struct, enum и record",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M04-P07",
+                  "title": "Структура координат"
+                },
+                {
+                  "id": "M04-P08",
+                  "title": "Enum статуса"
+                },
+                {
+                  "id": "M04-P09",
+                  "title": "Сравнение record"
+                }
+              ]
+            },
+            {
+              "id": "M04-L04",
+              "title": "Nullable value types и nullable reference types",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M04-P10",
+                  "title": "Nullable int"
+                },
+                {
+                  "id": "M04-P11",
+                  "title": "Проверка null"
+                },
+                {
+                  "id": "M04-P12",
+                  "title": "Исправление предупреждения"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M04-LAB02",
+            "title": "Модель измерений с отсутствующими значениями",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 3,
+          "absoluteWeek": 15,
+          "lessons": [
+            {
+              "id": "M04-L05",
+              "title": "Boxing/unboxing, object и преобразования",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M04-P13",
+                  "title": "Boxing"
+                },
+                {
+                  "id": "M04-P14",
+                  "title": "Безопасное приведение"
+                },
+                {
+                  "id": "M04-P15",
+                  "title": "Ошибка распаковки"
+                }
+              ]
+            },
+            {
+              "id": "M04-L06",
+              "title": "Стек вызовов, управляемая куча и GC",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M04-P16",
+                  "title": "Трассировка вызовов"
+                },
+                {
+                  "id": "M04-P17",
+                  "title": "Достижимость объекта"
+                },
+                {
+                  "id": "M04-P18",
+                  "title": "Анализ выделений"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M04-LAB03",
+            "title": "Лаборатория типов: прогноз и проверка поведения",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 4,
+          "absoluteWeek": 16,
+          "lessons": [
+            {
+              "id": "M04-L07",
+              "title": "IDisposable, using и управление ресурсами",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M04-P19",
+                  "title": "Порядок Dispose"
+                },
+                {
+                  "id": "M04-P20",
+                  "title": "using declaration"
+                },
+                {
+                  "id": "M04-P21",
+                  "title": "Исключение при использовании ресурса"
+                }
+              ]
+            },
+            {
+              "id": "M04-L08",
+              "title": "Ссылочная идентичность, равенство и immutability",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M04-P22",
+                  "title": "Равенство значений"
+                },
+                {
+                  "id": "M04-P23",
+                  "title": "Неизменяемая модель"
+                },
+                {
+                  "id": "M04-P24",
+                  "title": "Анализ мутации"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M04-LAB04",
+            "title": "Управление жизненным циклом учебного ресурса",
+            "estimatedMinutes": 60
+          }
+        }
+      ],
+      "exam": {
+        "id": "M04-EXAM",
+        "title": "Типы, память и ресурсы",
+        "scope": "Прогноз поведения, исправление null/copy/Dispose, устная защита",
+        "week": 4,
+        "minutes": 60
+      }
+    },
+    {
+      "id": "M05",
+      "title": "Коллекции и выразительные возможности языка",
+      "outcome": "Выбирать коллекции и обобщения, обрабатывать данные LINQ и делегатами.",
+      "weeks": [
+        {
+          "number": 1,
+          "absoluteWeek": 17,
+          "lessons": [
+            {
+              "id": "M05-L01",
+              "title": "List<T>, Dictionary<TKey,TValue>, HashSet<T>",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M05-P01",
+                  "title": "Добавление и удаление"
+                },
+                {
+                  "id": "M05-P02",
+                  "title": "Частоты слов"
+                },
+                {
+                  "id": "M05-P03",
+                  "title": "Уникальные значения"
+                }
+              ]
+            },
+            {
+              "id": "M05-L02",
+              "title": "Generics, ограничения и выбор коллекции",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M05-P04",
+                  "title": "Generic-метод"
+                },
+                {
+                  "id": "M05-P05",
+                  "title": "Ограничение типа"
+                },
+                {
+                  "id": "M05-P06",
+                  "title": "Выбор структуры данных"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M05-LAB01",
+            "title": "Индексатор слов и статистика частот",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 2,
+          "absoluteWeek": 18,
+          "lessons": [
+            {
+              "id": "M05-L03",
+              "title": "IEnumerable<T>, итераторы и yield",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M05-P07",
+                  "title": "Перебор IEnumerable"
+                },
+                {
+                  "id": "M05-P08",
+                  "title": "Ленивый итератор"
+                },
+                {
+                  "id": "M05-P09",
+                  "title": "Повторное перечисление"
+                }
+              ]
+            },
+            {
+              "id": "M05-L04",
+              "title": "Делегаты, Action, Func и лямбды",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M05-P10",
+                  "title": "Func для вычисления"
+                },
+                {
+                  "id": "M05-P11",
+                  "title": "Action"
+                },
+                {
+                  "id": "M05-P12",
+                  "title": "Передача поведения"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M05-LAB02",
+            "title": "Конвейер обработки записей с делегатами",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 3,
+          "absoluteWeek": 19,
+          "lessons": [
+            {
+              "id": "M05-L05",
+              "title": "LINQ: Where, Select, OrderBy",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M05-P13",
+                  "title": "Фильтрация"
+                },
+                {
+                  "id": "M05-P14",
+                  "title": "Проекция"
+                },
+                {
+                  "id": "M05-P15",
+                  "title": "Сортировка"
+                }
+              ]
+            },
+            {
+              "id": "M05-L06",
+              "title": "LINQ: GroupBy, Any, All, агрегаты и deferred execution",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M05-P16",
+                  "title": "Группировка"
+                },
+                {
+                  "id": "M05-P17",
+                  "title": "Агрегация"
+                },
+                {
+                  "id": "M05-P18",
+                  "title": "Отложенное выполнение"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M05-LAB03",
+            "title": "Аналитика коллекции учебных результатов",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 4,
+          "absoluteWeek": 20,
+          "lessons": [
+            {
+              "id": "M05-L07",
+              "title": "События и подписки",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M05-P19",
+                  "title": "Событие изменения"
+                },
+                {
+                  "id": "M05-P20",
+                  "title": "Подписка и отписка"
+                },
+                {
+                  "id": "M05-P21",
+                  "title": "Несколько обработчиков"
+                }
+              ]
+            },
+            {
+              "id": "M05-L08",
+              "title": "Pattern matching и современный синтаксис",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M05-P22",
+                  "title": "Проверка типа"
+                },
+                {
+                  "id": "M05-P23",
+                  "title": "switch expression"
+                },
+                {
+                  "id": "M05-P24",
+                  "title": "Property pattern"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M05-LAB04",
+            "title": "Консольный трекер событий и фильтрация записей",
+            "estimatedMinutes": 60
+          }
+        }
+      ],
+      "exam": {
+        "id": "M05-EXAM",
+        "title": "Коллекции и LINQ",
+        "scope": "Выбор коллекции, фильтрация/агрегация, generic или делегат",
+        "week": 4,
+        "minutes": 60
+      }
+    },
+    {
+      "id": "M06",
+      "title": "Надёжность, файлы, асинхронность и итог",
+      "outcome": "Создавать тестируемые консольные программы с сохранением данных и объяснять основы async.",
+      "weeks": [
+        {
+          "number": 1,
+          "absoluteWeek": 21,
+          "lessons": [
+            {
+              "id": "M06-L01",
+              "title": "Исключения, try/catch/finally и throw",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M06-P01",
+                  "title": "Обработка исключения"
+                },
+                {
+                  "id": "M06-P02",
+                  "title": "Узкий catch"
+                },
+                {
+                  "id": "M06-P03",
+                  "title": "Проверка входа"
+                }
+              ]
+            },
+            {
+              "id": "M06-L02",
+              "title": "Файлы, пути и JSON",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M06-P04",
+                  "title": "Чтение файла"
+                },
+                {
+                  "id": "M06-P05",
+                  "title": "Запись файла"
+                },
+                {
+                  "id": "M06-P06",
+                  "title": "JSON round-trip"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M06-LAB01",
+            "title": "Консольный журнал с сохранением и восстановлением",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 2,
+          "absoluteWeek": 22,
+          "lessons": [
+            {
+              "id": "M06-L03",
+              "title": "Модульные тесты и тестовые случаи",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M06-P07",
+                  "title": "Тест нормального случая"
+                },
+                {
+                  "id": "M06-P08",
+                  "title": "Граничный тест"
+                },
+                {
+                  "id": "M06-P09",
+                  "title": "Тест исключения"
+                }
+              ]
+            },
+            {
+              "id": "M06-L04",
+              "title": "Отладка, рефакторинг и разделение ответственности",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M06-P10",
+                  "title": "Точка останова"
+                },
+                {
+                  "id": "M06-P11",
+                  "title": "Локализация дефекта"
+                },
+                {
+                  "id": "M06-P12",
+                  "title": "Выделение метода"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M06-LAB02",
+            "title": "Тестируемый анализатор данных",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 3,
+          "absoluteWeek": 23,
+          "lessons": [
+            {
+              "id": "M06-L05",
+              "title": "Task, async/await и CancellationToken",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M06-P13",
+                  "title": "Ожидание Task"
+                },
+                {
+                  "id": "M06-P14",
+                  "title": "Отмена"
+                },
+                {
+                  "id": "M06-P15",
+                  "title": "Обработка ошибки задачи"
+                }
+              ]
+            },
+            {
+              "id": "M06-L06",
+              "title": "Конкурентность, общие данные и race condition",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M06-P16",
+                  "title": "Task.WhenAll"
+                },
+                {
+                  "id": "M06-P17",
+                  "title": "Демонстрация гонки"
+                },
+                {
+                  "id": "M06-P18",
+                  "title": "Защита общего состояния"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M06-LAB03",
+            "title": "Асинхронная обработка файлов с отменой",
+            "estimatedMinutes": 60
+          }
+        },
+        {
+          "number": 4,
+          "absoluteWeek": 24,
+          "lessons": [
+            {
+              "id": "M06-L07",
+              "title": "Интеграционный практикум",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M06-P19",
+                  "title": "Проектирование модели"
+                },
+                {
+                  "id": "M06-P20",
+                  "title": "Валидация ввода"
+                },
+                {
+                  "id": "M06-P21",
+                  "title": "Сохранение состояния"
+                }
+              ]
+            },
+            {
+              "id": "M06-L08",
+              "title": "Повторение, защита кода и подготовка к экзамену",
+              "estimatedMinutes": 60,
+              "practice": [
+                {
+                  "id": "M06-P22",
+                  "title": "Тесты сценариев"
+                },
+                {
+                  "id": "M06-P23",
+                  "title": "Поиск дефекта"
+                },
+                {
+                  "id": "M06-P24",
+                  "title": "Объяснение решения"
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "id": "M06-LAB04",
+            "title": "Итоговый CLI-менеджер задач с файлами и тестами",
+            "estimatedMinutes": 60
+          }
+        }
+      ],
+      "exam": {
+        "id": "M06-EXAM",
+        "title": "Итоговая аттестация",
+        "scope": "CLI-приложение с моделью, файлами, валидацией и тестами; вопросы по всему курсу",
+        "week": 4,
+        "minutes": 90
+      }
+    }
+  ]
+}
