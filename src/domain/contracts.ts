@@ -2,7 +2,15 @@ import { z } from './zod'
 import { byId, CATALOG, COURSE, POLICY, SCHEMA } from './catalog'
 import { isTimezone, monday } from './calendar'
 
-export const nonempty = z.string().trim().min(1, 'Заполните поле').max(8000)
+export const nonempty = z
+  .string()
+  .trim()
+  .min(1, 'Заполните поле')
+  .max(8000)
+  .refine(
+    (text) => text.length === 0 || /[^\s\p{Cf}]/u.test(text),
+    'Поле не может состоять из пробелов или скрытых символов',
+  )
 export const uuid = z.uuid().toLowerCase()
 export const utc = z.iso
   .datetime()
@@ -197,7 +205,7 @@ export interface Item {
   effectiveDueAt: string
   transfers: z.infer<typeof transferRecord>[]
   attempts: Attempt[]
-  corrections: Correction[]
+  corrections: (Correction & { withdrawn?: string[] })[]
 }
 export const originSchema = z.strictObject({
   ...settingsSchema.shape,

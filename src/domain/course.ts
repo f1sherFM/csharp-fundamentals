@@ -105,6 +105,10 @@ function recordAttempt(state: CourseState, op: Submit | Review, at: string, poli
         'Нельзя снять заявленное ограничение при проверке. Для исправления предусмотрена апелляция.',
       )
     }
+    requireThat(
+      last.substantive || !op.substantive,
+      'Пустая попытка не становится содержательной при проверке. Зафиксируйте возврат и новую сдачу.',
+    )
     item.attempts.pop()
   } else {
     requireThat(
@@ -124,6 +128,10 @@ function recordAttempt(state: CourseState, op: Submit | Review, at: string, poli
     requireThat(
       'variantId' in op && !!op.variantId && !!op.assistance,
       'Укажите variantId и уровень помощи для оцениваемой работы.',
+    )
+    requireThat(
+      kind !== 'exam' || op.assistance !== 'substantial',
+      'Помощь с реализацией на экзамене запрещена. Уточните классификацию у преподавателя.',
     )
     const problem = variantError(kind, previous, op)
     requireThat(!problem, problem ?? 'Неверный вариант.')
@@ -191,19 +199,29 @@ function applyOperation(state: CourseState, op: LocalOperation, entry: Audit) {
     case 'correct_integrity': {
       requireThat(item.status !== 'submitted', 'Завершите текущую проверку перед апелляцией.')
       const kind = unit(op.itemId).kind
-      const view = history(kind, item).find((v) => v.attempt.attemptId === op.attemptId)
+      const before = history(kind, item)
+      const view = before.find((v) => v.attempt.attemptId === op.attemptId)
       requireThat(
         view?.attempt.op === 'review_attempt' && view.assistance,
         'Апелляция возможна только для завершённой проверки с классификацией.',
       )
       requireThat(view.assistance !== op.correctedAssistance, 'Апелляция не меняет классификацию.')
+      requireThat(
+        kind !== 'exam' || op.correctedAssistance !== 'substantial',
+        'Помощь с реализацией не относится к разрешённым инструментам экзамена.',
+      )
       entry.corrections.push({
         attemptId: op.attemptId,
         from: view.assistance,
         to: op.correctedAssistance,
       })
-      item.corrections.push(op)
-      item.status = history(kind, item).at(-1)!.outcome
+      item.corrections.push({ ...op })
+      const after = history(kind, item)
+      const withdrawn = after.flatMap((v, i) =>
+        before[i].outcome === 'passed' && v.outcome !== 'passed' ? [v.attempt.attemptId] : [],
+      )
+      if (withdrawn.length) item.corrections.at(-1)!.withdrawn = withdrawn
+      item.status = after.at(-1)!.outcome
     }
   }
 }
@@ -223,7 +241,21 @@ export function transact(
   )
   if (input.patchId)
     requireThat(!current.appliedPatchIds.includes(input.patchId), 'Повтор patchId в истории.')
-  const entry: Audit = { ...input, revision: current.revision + 1, corrections: [] }
+  requireThat(
+    input.operations.length === 1 || input.operations.every((o) => o.op !== 'configure_course'),
+    'Изменение расписания до старта должно быть отдельной операцией.',
+  )
+  const { at, policyVersion, source, patchId, reason, operations } = input
+  const entry: Audit = {
+    at,
+    revision: current.revision + 1,
+    policyVersion,
+    source,
+    patchId,
+    reason,
+    operations,
+    corrections: [],
+  }
   const state = { ...current, items: { ...current.items } }
   for (const op of input.operations) {
     if ('itemId' in op && state.items[op.itemId] === current.items[op.itemId])

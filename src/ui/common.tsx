@@ -15,6 +15,7 @@ import {
   Sun,
   X,
 } from 'lucide-react'
+import workflow from '../../docs/CHAT_WORKFLOW.md?raw'
 import type { Result } from '../domain/assessment'
 import type { Status, Verification } from '../domain/contracts'
 import { useCourse, useSession, localTime } from './session'
@@ -240,6 +241,68 @@ export function Heading({
     </div>
   )
 }
+// Explicit allowlist. Personal snapshots and engineering documents never enter the bundle.
+const references = import.meta.glob<string>(
+  [
+    '../../docs/SYLLABUS.md',
+    '../../docs/COURSE_RULES.md',
+    '../../docs/ASSESSMENT.md',
+    '../../docs/ACADEMIC_INTEGRITY.md',
+    '../../docs/SCHEDULE.md',
+    '../../docs/AI_PROTOCOL.md',
+    '../../docs/CHAT_WORKFLOW.md',
+    '../../content/curriculum.json',
+  ],
+  { query: '?url&no-inline', eager: true, import: 'default' },
+)
+export function WeeklyReview() {
+  const request = workflow
+    .split('## Еженедельная ревизия')[1]
+    ?.trim()
+    .split('\n')[0]
+    .replace(/^>\s*/, '')
+    .trim()
+  return request ? (
+    <details>
+      <summary>Еженедельная ревизия · чат 00</summary>
+      <p className="text-sm mb-3">
+        Выберите модуль текущей недели и все его работы. Передайте контекст и запрос в чат администрации.
+      </p>
+      <Copy text={request} label="Скопировать запрос на ревизию" />
+    </details>
+  ) : null
+}
+export function ProjectFiles() {
+  const instruction = workflow
+    .split('## Общая инструкция проекта')[1]
+    ?.split('\n')
+    .slice(1)
+    .join('\n')
+    .split('## ')[0]
+    .trim()
+  return (
+    <details>
+      <summary>Файлы для проекта ChatGPT</summary>
+      <div className="stack">
+        <p className="muted text-sm">
+          Добавьте семь файлов Markdown в проект преподавателя. JSON нужен для доступа к машинному
+          каталогу. Личная резервная копия преподавателю не нужна.
+        </p>
+        <div className="reference-files">
+          {Object.entries(references).map(([path, url]) => {
+            const filename = path.split('/').at(-1)!
+            return (
+              <a key={filename} className="link" href={url} download={filename}>
+                {filename}
+              </a>
+            )
+          })}
+        </div>
+        {instruction && <Copy label="Скопировать инструкцию проекта" text={instruction} />}
+      </div>
+    </details>
+  )
+}
 export function Guide({ close }: { close: () => void }) {
   return (
     <Dialog title="Как проходит обучение" close={close}>
@@ -255,7 +318,7 @@ export function Guide({ close }: { close: () => void }) {
           <b>Откройте занятие</b>
           <p>
             Скопируйте запрос для чата модуля в ChatGPT. Приложите Teacher Context из раздела «Обмен». В
-            проект преподавателя добавьте общие файлы курса из docs/ по инструкции README.
+            проект преподавателя добавьте общие файлы курса из списка ниже.
           </p>
         </li>
         <li>
@@ -280,6 +343,7 @@ export function Guide({ close }: { close: () => void }) {
           </p>
         </li>
       </ol>
+      <ProjectFiles />
     </Dialog>
   )
 }

@@ -1,6 +1,6 @@
 import type { CourseState } from '../domain/contracts'
 import { modules, type Unit } from '../domain/catalog'
-import { assess, type Result } from '../domain/assessment'
+import { assess, displayScore, type Result } from '../domain/assessment'
 import { requireThat } from '../domain/integrity'
 
 function selectedItem(row: Result, feedback: boolean) {
@@ -121,9 +121,7 @@ export function markdown(c: TeacherContext) {
       '/' +
       c.progress.total +
       ' · своевременно по истёкшим срокам ' +
-      c.progress.timelyDue +
-      '/' +
-      c.progress.due,
+      (c.progress.due ? c.progress.timelyDue + '/' + c.progress.due : '—'),
     'Ближайшие сроки UTC — ' + list(c.upcoming),
     'Долги — ' + list(c.debts),
     'Слабые темы — ' + (c.weakTopics.map(safeText).join(', ') || '—'),
@@ -137,7 +135,7 @@ export function markdown(c: TeacherContext) {
           ' · ' +
           g.passed +
           '/37 · ' +
-          g.earned.toFixed(1) +
+          displayScore(g.earned) +
           '/100 · ' +
           (g.final ? 'итог' : 'набрано') +
           ' · ' +
@@ -202,7 +200,7 @@ export function promptFor(row: Result) {
       row.moduleId +
       '. Проведи занятие ' +
       item +
-      ' с нуля. Объясни цель, теорию и примеры, затем дай три задачи по одной. Проверь практику и моё контрольное объяснение. Задачи оцени отдельно.',
+      ' с нуля. Объясни цель, теорию и примеры, затем дай три задачи по одной.',
     practice:
       'Преподаватель модуля ' +
       row.moduleId +
@@ -210,27 +208,34 @@ export function promptFor(row: Result) {
       item +
       ' из урока ' +
       row.lessonId +
-      ', ограничения, примеры и критерии без решения. После сдачи задай минимум один контрольный вопрос.',
+      ', ограничения, примеры и критерии без решения.',
     lab:
-      'Преподаватель лабораторных. Выдай условие ' +
-      item +
-      ', критерии и тестовые примеры без решения. После сдачи проверь код и воспроизводимые тесты. Проведи защиту (2–3 вопроса и самостоятельное изменение или эквивалентная задача). В defense.evidence зафиксируй и практический результат.',
+      'Преподаватель лабораторных. Выдай условие ' + item + ', критерии и тестовые примеры без решения.',
     exam:
       'Экзаменатор. Подготовь новый вариант ' +
       item +
       '. До начала зафиксируй время (' +
       row.minutes +
-      ' мин), условия, инструменты и критерии. Без ИИ, подсказок и чужих решений. После сдачи проведи короткую защиту, укажи практический результат в defense.evidence.',
+      ' мин), условия, инструменты и критерии. Без ИИ, подсказок и чужих решений.',
+  }[row.kind]
+  const verification = {
+    lesson: 'Проверь обсуждение теории, практику и контрольное объяснение. Задачи оцени отдельно.',
+    practice: 'После сдачи задай минимум один контрольный вопрос.',
+    lab: 'Проверь код и воспроизводимые тесты. Проведи защиту (2–3 вопроса и самостоятельное изменение или эквивалентная задача). В defense.evidence зафиксируй и практический результат.',
+    exam: 'После сдачи проведи короткую защиту, укажи практический результат в defense.evidence и зафиксируй соблюдение правил экзамена.',
   }[row.kind]
   return [
-    role,
     row.awaiting
-      ? 'Работа уже сдана. Перейди к проверке текущей попытки из контекста, сохрани attemptId и submittedAt.'
-      : row.latest
-        ? 'Это повторная сдача. Проверь историю и постоянный предел, при необходимости дай новый вариант и укажи replacesAttemptId.'
-        : '',
+      ? 'Проверь сданную работу ' +
+        item +
+        '. Сохрани attemptId, submittedAt и данные варианта из контекста.'
+      : role,
+    verification,
+    !row.awaiting && row.latest && row.kind !== 'lesson'
+      ? 'Это повторная сдача. Проверь историю и постоянный предел, при необходимости дай новый вариант и укажи replacesAttemptId.'
+      : '',
     'Следуй CHAT_WORKFLOW, ASSESSMENT, ACADEMIC_INTEGRITY 1.2 и AI_PROTOCOL v2. Не подсказывай на защите. Зафиксируй помощь, основания, рубрику и фактический способ проверки для оцениваемых работ. Не выдумывай запуск.',
-    'После проверки подготовь отзыв и teacher-patch для свежего teacher-context. Если контекста или времени события нет, сначала запроси их.',
+    'После проверки подготовь отзыв и teacher-patch (schemaVersion 2, policyVersion "1.2") для свежего teacher-context. При verification=executed укажи executionEvidence. Если контекста или времени события нет, сначала запроси их.',
   ]
     .filter(Boolean)
     .join('\n')

@@ -29,6 +29,16 @@ test('Pages · манифест, ресурсы, scope, навигация, чт
   expect(new URL(info.start_url, manifest).href).toBe(baseURL)
   expect(new URL(info.scope, manifest).href).toBe(baseURL)
   expect(info.display).toBe('standalone')
+  const licenses = await (await request.get('LICENSES.txt')).text()
+  for (const term of [
+    'Golos Text Project Authors',
+    'Lucide Icons',
+    'Dexie.js',
+    'react-dom',
+    'Apache License',
+    'SIL Open Font License',
+  ])
+    expect(licenses).toContain(term)
   for (const icon of info.icons)
     expect((await request.get(new URL(icon.src, manifest).href)).ok()).toBe(true)
   await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated')

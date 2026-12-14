@@ -3,7 +3,7 @@ import { ArrowRight, CalendarDays, ChevronDown, Globe2, HardDrive, Upload } from
 import { defaultStart } from '../domain/catalog'
 import { monday, weekStart, type Settings } from '../domain/calendar'
 import { errorMessage } from '../application/validation'
-import { dateLabel, useSession } from './session'
+import { dateLabel, download, useSession } from './session'
 import { HelpButton, Logo, ErrorBox, ThemeButton } from './common'
 import { Restore } from './backup'
 
@@ -135,16 +135,34 @@ export function Setup() {
             </div>
           </section>
           <section className="setup-right">
-            <h1>Настройка курса</h1>
-            <p className="muted">
-              Выберите понедельник для старта и подтвердите часовой пояс для расчёта сроков сдачи.
-            </p>
             {snapshot.pendingMigration ? (
-              <button className="btn primary" onClick={() => setRestore(true)}>
-                Обновить данные курса
-              </button>
+              <>
+                <h1>Обновление профиля</h1>
+                <p className="muted">
+                  Обнаружены данные прежней версии. Сохраните исходный файл и проверьте снимок перед
+                  обновлением.
+                </p>
+                <button className="btn primary" onClick={() => setRestore(true)}>
+                  Обновить данные курса
+                </button>
+                <button
+                  className="btn secondary"
+                  onClick={() =>
+                    download(
+                      'course-backup-before-migration.json',
+                      JSON.stringify(snapshot.pendingMigration),
+                    )
+                  }
+                >
+                  Скачать исходные данные
+                </button>
+              </>
             ) : (
               <>
+                <h1>Настройка курса</h1>
+                <p className="muted">
+                  Выберите понедельник для старта и подтвердите часовой пояс для расчёта сроков сдачи.
+                </p>
                 <SetupForm save={create} />
                 <button className="btn quiet restore" onClick={() => setRestore(true)}>
                   <Upload />

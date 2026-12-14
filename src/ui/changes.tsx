@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ArrowRight, ShieldCheck } from 'lucide-react'
-import type { Change } from '../application/changes'
+import { type Change, type Confirmations, confirmationLabels } from '../application/changes'
 import { errorMessage } from '../application/validation'
 import { unit } from '../domain/catalog'
-import { result } from '../domain/assessment'
+import { assess, displayScore } from '../domain/assessment'
 import { assistanceLabels, criteria, criterionKeys, weights } from '../domain/integrity'
 import type { LocalOperation, Review, Verification } from '../domain/contracts'
 import { ErrorBox, statusLabels, verificationLabels } from './common'
@@ -144,12 +144,50 @@ export function OperationInfo({ op, zone }: { op: LocalOperation; zone: string }
 function Differences({ change }: { change: Change }) {
   const { before, after, operations } = change
   const ids = [...new Set(operations.flatMap((o) => ('itemId' in o ? [o.itemId] : [])))]
+  const current = useMemo(() => assess(before, after.updatedAt), [before, after.updatedAt])
+  const proposed = useMemo(() => assess(after, after.updatedAt), [after])
+  const affected = proposed.reports.filter((m, i) => {
+    const prior = current.reports[i]
+    return (
+      prior.credited !== m.credited ||
+      prior.score !== m.score ||
+      prior.passed !== m.passed ||
+      prior.debts !== m.debts
+    )
+  })
   return (
     <>
+      {affected.length > 0 && (
+        <section className="summary-box text-sm" aria-label="Влияние на курс">
+          <h3 className="mb-2">Влияние на курс</h3>
+          <p>
+            Зачтено · {current.totals.passed} → {proposed.totals.passed} из {proposed.totals.total}
+          </p>
+          <p>
+            Задолженности · {current.totals.debts} → {proposed.totals.debts} из {proposed.totals.total}
+          </p>
+          {affected.map((m) => {
+            const prior = current.reports.find((r) => r.id === m.id)!
+            return (
+              <div key={m.id} className="mt-2">
+                <b>
+                  {m.id} · {displayScore(prior.score)} → {displayScore(m.score)} из 100
+                </b>
+                {prior.credited !== m.credited &&
+                  (m.credited ? (
+                    <p className="positive">Модуль будет зачтён</p>
+                  ) : (
+                    <p className="negative">Зачёт модуля будет снят. {m.blockers.join('. ')}</p>
+                  ))}
+              </div>
+            )
+          })}
+        </section>
+      )}
       {ids.map((id) => {
         const u = unit(id)
-        const prev = result(before, u, after.updatedAt),
-          next = result(after, u, after.updatedAt)
+        const prev = current.index.get(id)!,
+          next = proposed.index.get(id)!
         return (
           <div key={id} className="diff">
             <strong>
@@ -188,6 +226,14 @@ function Differences({ change }: { change: Change }) {
                 <ArrowRight />
                 <b>{localTime(next.item.effectiveDueAt, after.timezone)}</b>
               </div>
+            )}
+            {prev.debt !== next.debt && (
+              <p className={next.debt ? 'negative' : 'positive'}>
+                {next.debt ? 'Появится задолженность' : 'Задолженность будет закрыта'}
+              </p>
+            )}
+            {prev.timely && !next.timely && (
+              <p className="negative">Эта работа перестанет учитываться в баллах за своевременность.</p>
             )}
             {next.attempts.map((v, i) => {
               const old = prev.attempts[i]
@@ -230,15 +276,11 @@ export function Confirm({
 }) {
   const { save, busy } = useSession()
   const [error, setError] = useState('')
-  const [admin, setAdmin] = useState(false)
-  const [evidence, setEvidence] = useState(false)
+  const [confirmed, setConfirmed] = useState<Confirmations>({})
   const entry = change.after.auditLog.at(-1)
-  const checkEvidence = change.operations.some(
-    (op) => op.op === 'review_attempt' && ['lab', 'exam'].includes(unit(op.itemId).kind),
-  )
   async function apply() {
     try {
-      await save(change, admin)
+      await save(change, confirmed)
       done()
     } catch (e) {
       setError(errorMessage(e))
@@ -270,23 +312,21 @@ export function Confirm({
           <OperationInfo op={op} key={i} zone={change.before.timezone} />
         ))}
       </section>
-      {checkEvidence && (
-        <label className="check">
-          <input type="checkbox" checked={evidence} onChange={(e) => setEvidence(e.target.checked)} />В
-          свидетельстве защиты указан результат практической части или причина её отсутствия.
+      {change.requires.map((key) => (
+        <label key={key} className="check">
+          <input
+            type="checkbox"
+            checked={confirmed[key] ?? false}
+            onChange={(e) => setConfirmed({ ...confirmed, [key]: e.target.checked })}
+          />
+          {confirmationLabels[key]}
         </label>
-      )}
-      {change.admin && (
-        <label className="check">
-          <input type="checkbox" checked={admin} onChange={(e) => setAdmin(e.target.checked)} />
-          Как администратор курса подтверждаю основания и последствия изменений.
-        </label>
-      )}
+      ))}
       <ErrorBox message={error} />
       <div className="actions">
         <button
           className="btn primary"
-          disabled={busy || (change.admin && !admin) || (checkEvidence && !evidence)}
+          disabled={busy || change.requires.some((key) => !confirmed[key])}
           onClick={apply}
         >
           Подтвердить и применить

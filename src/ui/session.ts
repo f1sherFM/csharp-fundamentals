@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Change } from '../application/changes'
+import type { Change, Confirmations } from '../application/changes'
 import type { Report } from '../domain/assessment'
 import type { CourseState } from '../domain/contracts'
 import type { Settings } from '../domain/calendar'
@@ -10,7 +10,7 @@ export interface Session {
   snapshot: Snapshot
   create: (settings: Settings) => Promise<void>
   restore: (input: unknown, confirmed: boolean) => Promise<void>
-  save: (change: Change, admin: boolean) => Promise<void>
+  save: (change: Change, confirmed?: Confirmations) => Promise<void>
   busy: boolean
   toggleTheme: () => void
   dark: boolean

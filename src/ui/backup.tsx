@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Archive, Download, FileUp, ShieldAlert } from 'lucide-react'
-import { previewRestore, serializeBackup } from '../application/backup'
+import { lostRestrictions, previewRestore, serializeBackup } from '../application/backup'
 import { BACKUP_LIMIT, errorMessage, parseJSON, readFile } from '../application/validation'
+import type { Repository } from '../persistence/database'
+import { units } from '../domain/catalog'
+import { history, permanent } from '../domain/integrity'
 import { assess } from '../domain/assessment'
 import { useSession, download, dateLabel } from './session'
 import { Dialog, ErrorBox } from './common'
@@ -14,6 +17,27 @@ export function Restore({ close }: { close: () => void }) {
   const [confirmed, setConfirmed] = useState(false)
   const [reading, setReading] = useState(false)
   const { state: current, pendingMigration } = snapshot
+  const lost = preview && current ? lostRestrictions(current, preview.state) : []
+  const risk =
+    preview && current
+      ? units.flatMap((u) => {
+          const old = current.items[u.id],
+            fresh = preview.state.items[u.id]
+          const from = permanent(history(u.kind, old)),
+            to = permanent(history(u.kind, fresh))
+          if (from !== to) return [u.id + ' · предел ' + from + ' → ' + to]
+          if (
+            old.attempts.some(
+              (a) =>
+                !fresh.attempts.some(
+                  (b) => b.attemptId === a.attemptId && b.reviewedAt === a.reviewedAt,
+                ),
+            )
+          )
+            return [u.id + ' · в копии нет части попыток или проверок']
+          return []
+        })
+      : []
   useEffect(() => {
     if (pendingMigration) {
       setInput(pendingMigration)
@@ -107,16 +131,40 @@ export function Restore({ close }: { close: () => void }) {
                 ),
             )}
           </div>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-            />
-            {current
-              ? 'Подтверждаю замену данных на этом устройстве'
-              : 'Подтверждаю восстановление профиля'}
-          </label>
+          {risk.length > 0 && (
+            <div className="notice warning">
+              <div>
+                <b>Различия в учебной истории · {risk.length}</b>
+                <p>
+                  Проверьте, что выбрана нужная копия. Текущие записи сохранятся только в локальном
+                  архиве.
+                </p>
+                <ul className="mt-2">
+                  {risk.map((detail) => (
+                    <li key={detail}>{detail}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+          {lost.length > 0 ? (
+            <p className="notice danger" role="alert">
+              Копия этого профиля теряет историю ограничений или вариантов по {lost.join(', ')}.
+              Восстановление заблокировано. Выберите более полную копию. Ошибочную классификацию можно
+              исправить через апелляцию.
+            </p>
+          ) : (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={confirmed}
+                onChange={(e) => setConfirmed(e.target.checked)}
+              />
+              {current
+                ? 'Подтверждаю замену данных на этом устройстве'
+                : 'Подтверждаю восстановление профиля'}
+            </label>
+          )}
         </>
       )}
       <ErrorBox message={error} />
@@ -127,7 +175,7 @@ export function Restore({ close }: { close: () => void }) {
         <button
           type="button"
           className="btn primary"
-          disabled={!preview || !confirmed || busy || reading}
+          disabled={!preview || !confirmed || busy || reading || lost.length > 0}
           onClick={apply}
         >
           Восстановить
@@ -137,10 +185,7 @@ export function Restore({ close }: { close: () => void }) {
   )
 }
 
-export function BackupPanel() {
-  const { repository, snapshot } = useSession()
-  const state = snapshot.state!
-  const [open, setOpen] = useState(false)
+export function ArchiveList({ repository }: { repository: Repository }) {
   const [error, setError] = useState('')
   const [archives, setArchives] = useState<Awaited<ReturnType<typeof repository.archives>>>([])
   useEffect(() => {
@@ -148,27 +193,9 @@ export function BackupPanel() {
       .archives()
       .then(setArchives)
       .catch((e) => setError(errorMessage(e)))
-  }, [repository, snapshot.token])
+  }, [repository])
   return (
-    <section className="panel stack">
-      <h2>Резервная копия</h2>
-      <p>
-        Храните файл в надёжном месте. Он содержит оценки, отзывы, историю и настройки. Удаление данных
-        сайта очистит и локальный архив. Синхронизации между устройствами нет.
-      </p>
-      <div className="actions">
-        <button
-          className="btn primary"
-          onClick={() => download('course-backup-r' + state.revision + '.json', serializeBackup(state))}
-        >
-          <Download />
-          Скачать копию
-        </button>
-        <button className="btn secondary" onClick={() => setOpen(true)}>
-          <FileUp />
-          Восстановить из копии
-        </button>
-      </div>
+    <>
       {archives.length > 0 && (
         <details>
           <summary>Локальный архив · {archives.length}</summary>
@@ -189,6 +216,35 @@ export function BackupPanel() {
         </details>
       )}
       <ErrorBox message={error} />
+    </>
+  )
+}
+
+export function BackupPanel() {
+  const { repository, snapshot } = useSession()
+  const state = snapshot.state!
+  const [open, setOpen] = useState(false)
+  return (
+    <section className="panel stack">
+      <h2>Резервная копия</h2>
+      <p>
+        Храните файл в надёжном месте. Он содержит оценки, отзывы, историю и настройки. Удаление данных
+        сайта очистит и локальный архив. Синхронизации между устройствами нет.
+      </p>
+      <div className="actions">
+        <button
+          className="btn primary"
+          onClick={() => download('course-backup-r' + state.revision + '.json', serializeBackup(state))}
+        >
+          <Download />
+          Скачать копию
+        </button>
+        <button className="btn secondary" onClick={() => setOpen(true)}>
+          <FileUp />
+          Восстановить из копии
+        </button>
+      </div>
+      <ArchiveList repository={repository} key={snapshot.token} />
       {open && <Restore close={() => setOpen(false)} />}
     </section>
   )

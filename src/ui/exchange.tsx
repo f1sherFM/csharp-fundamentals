@@ -6,15 +6,14 @@ import { errorMessage, parseJSON, PATCH_LIMIT, readFile } from '../application/v
 import { modules } from '../domain/catalog'
 import { canConfigure } from '../domain/course'
 import { assistanceLabels } from '../domain/integrity'
-import { Copy, Empty, ErrorBox, Heading } from './common'
+import { Copy, Empty, ErrorBox, Heading, ProjectFiles, WeeklyReview } from './common'
 import { Confirm, OperationInfo, operationLabels } from './changes'
 import { BackupPanel } from './backup'
 import { SetupForm } from './setup'
 import { dateLabel, download, localTime, useCourse, useSession } from './session'
 
 function ExportContext({ id }: { id: string }) {
-  const { state, report } = useCourse()
-  const [now] = useState(() => new Date().toISOString())
+  const { state, report, now } = useCourse()
   const focus = report.index.get(id)
   const [moduleId, setModule] = useState(focus?.moduleId ?? report.active.id)
   const rows = report.rows.filter((r) => r.moduleId === moduleId)
@@ -26,6 +25,7 @@ function ExportContext({ id }: { id: string }) {
   return (
     <section className="panel stack">
       <h2>Teacher Context</h2>
+      <ProjectFiles />
       <p>
         Перед занятием или проверкой передайте преподавателю свежий снимок. В нём будут сводка курса,
         сроки, долги, заметки и история помощи по выбранным ID.
@@ -110,6 +110,7 @@ function ExportContext({ id }: { id: string }) {
             </button>
             <Copy text={text} label="Скопировать контекст" />
           </div>
+          <WeeklyReview />
         </>
       ) : (
         <p className="negative">Выберите хотя бы одну работу.</p>
@@ -307,7 +308,6 @@ export function SettingsPage() {
                     [{ op: 'configure_course', ...settings }],
                     'Изменение расписания до старта',
                   ),
-                  false,
                 )
               }
             />

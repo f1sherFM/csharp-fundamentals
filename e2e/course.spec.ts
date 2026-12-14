@@ -54,13 +54,11 @@ test('сдача → контекст → Teacher Patch → журнал → в�
   })
   const patch = patchFor(ctx, r)
   await page.getByRole('link', { name: 'Импортировать отчёт' }).click()
-  await page
-    .getByLabel('Файл отчёта')
-    .setInputFiles({
-      name: 'report.json',
-      buffer: Buffer.from(JSON.stringify(patch)),
-      mimeType: 'application/json',
-    })
+  await page.getByLabel('Файл отчёта').setInputFiles({
+    name: 'report.json',
+    buffer: Buffer.from(JSON.stringify(patch)),
+    mimeType: 'application/json',
+  })
   await button(page, 'Проверить отчёт').click()
   await expect(page.locator('.diff')).toContainText('Зачтено')
   await expect(page.locator('footer')).toContainText('r1')
@@ -93,6 +91,8 @@ test('списывание 59 → новый вариант 74, повторны
     ctx = await contextFor(page)
   await preview(page, patchFor(ctx, first))
   await expect(page.locator('.diff')).toContainText('На доработку')
+  await expect(button(page, 'Подтвердить и применить')).toBeDisabled()
+  await page.getByLabel(/Списание подтверждено/).check()
   await commit(page)
   const after = await contextFor(page)
   expect(after.items[0]).toMatchObject({ score: 59, permanentCap: 74, status: 'revision_required' })
@@ -122,13 +122,11 @@ test('неизвестное поле, неверный ID, размер, пов
   await page.getByLabel('JSON отчёта').fill('{malformed')
   await button(page, 'Проверить отчёт').click()
   await expect(page.getByRole('alert')).toContainText('JSON')
-  await page
-    .getByLabel('Файл отчёта')
-    .setInputFiles({
-      name: 'oversize.json',
-      buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
-      mimeType: 'application/json',
-    })
+  await page.getByLabel('Файл отчёта').setInputFiles({
+    name: 'oversize.json',
+    buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
+    mimeType: 'application/json',
+  })
   await expect(page.getByRole('alert')).toContainText('большой файл')
   const batch = patchFor(ctx, { op: 'start_item', itemId: lesson }, review({ itemId: 'M01-P01' }))
   await preview(page, { ...batch, extra: true })
@@ -137,7 +135,9 @@ test('неизвестное поле, неверный ID, размер, пов
     ...batch,
     operations: [...batch.operations, { op: 'start_item', itemId: 'M01-P25' }],
   })
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('Неизвестный ID')
+  await preview(page, { ...batch, operations: [{ op: 'delete_item', itemId: task }] })
+  await expect(page.getByRole('alert')).toContainText('Неизвестная операция')
   await expect(page.locator('footer')).toContainText('r0')
   await preview(page, patchFor(ctx, review({ feedback: '<img src=x onerror=alert(1)>' })))
   await commit(page)
@@ -208,6 +208,8 @@ test('нельзя внести чужую работу с оценкой 100 в
   await dialog.getByLabel('Отзыв преподавателя').fill('Назначить новый вариант')
   await dialog.getByLabel('Причина ручной записи').fill('Получен текстовый отчёт')
   await button(page, 'Проверить запись').click()
+  await expect(button(page, 'Подтвердить и применить')).toBeDisabled()
+  await dialog.getByLabel(/Списание подтверждено/).check()
   await commit(page)
   await button(page, 'Апелляция по уровню помощи').click()
   await dialog.getByLabel('Исправленный уровень помощи').selectOption('independent')

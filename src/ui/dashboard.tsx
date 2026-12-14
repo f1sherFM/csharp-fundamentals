@@ -36,7 +36,7 @@ function CourseProgress() {
             />
           </svg>
           <div>
-            <b>{Number(percent.toFixed(1))}%</b>
+            <b>{percent.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%</b>
             <span>
               {totals.passed} из {totals.total}
             </span>

@@ -1,5 +1,5 @@
 import { z } from '../domain/zod'
-import { CATALOG, COURSE, POLICY, SCHEMA } from '../domain/catalog'
+import { CATALOG, COURSE, POLICY, SCHEMA, unit } from '../domain/catalog'
 import {
   auditSchema,
   legacySchema,
@@ -9,8 +9,8 @@ import {
   type CourseState,
 } from '../domain/contracts'
 import { createCourse, fromLegacy, transact } from '../domain/course'
-import { requireThat } from '../domain/integrity'
-import { BACKUP_LIMIT, checkSize } from './validation'
+import { disqualifies, requireThat } from '../domain/integrity'
+import { BACKUP_LIMIT, checkSize, checkShape } from './validation'
 
 // Snapshot and journal are redundant by design. Only data replayed from the strictly
 // parsed origin and log is ever used. Also reject extra fields in the snapshot.
@@ -33,7 +33,7 @@ function same(a: unknown, b: unknown): boolean {
 const journal = z.object({
   stateId: uuid,
   origin: originSchema,
-  auditLog: z.array(auditSchema),
+  auditLog: z.array(z.unknown()),
   policyVersion: z.enum(['1.1', '1.2']),
 })
 export function validateState(input: unknown): CourseState {
@@ -41,7 +41,8 @@ export function validateState(input: unknown): CourseState {
   const { startDate, timezone, createdAt, legacy } = origin
   let result = legacy ? fromLegacy(legacy) : createCourse({ startDate, timezone }, createdAt, stateId)
   let currentPolicy = false
-  for (const event of auditLog) {
+  for (const raw of auditLog) {
+    const event = auditSchema.parse(raw)
     requireThat(
       !currentPolicy || event.policyVersion === POLICY,
       'История возвращается к устаревшей политике.',
@@ -92,6 +93,7 @@ export function previewRestore(input: unknown) {
     input !== null && typeof input === 'object' && 'kind' in input && input.kind === 'course-backup',
     'Ожидается полный файл course-backup.',
   )
+  checkShape(input)
   checkSize(JSON.stringify(input), BACKUP_LIMIT)
   if ('schemaVersion' in input && input.schemaVersion === 1) {
     const { state } = legacyEnvelope.parse(input)
@@ -107,4 +109,37 @@ export function previewRestore(input: unknown) {
     'Версии политики не совпадают.',
   )
   return { state: validateState(parsed.state), migration: version === '1.1' ? '1.1' : null }
+}
+
+// A valid older export must not act as a reset button for an existing restriction.
+// Compare original records, not effective caps: an appended appeal is legitimate.
+export function lostRestrictions(known: CourseState, candidate: CourseState): string[] {
+  if (known.stateId !== candidate.stateId) return []
+  const protectedIds = new Set<string>()
+  const records = (state: CourseState) => {
+    const byItem = new Map<string, unknown[]>()
+    for (const entry of state.auditLog) {
+      for (const op of entry.operations) {
+        if (!('attemptId' in op)) continue
+        const list = byItem.get(op.itemId) ?? []
+        list.push({ policyVersion: entry.policyVersion, op })
+        byItem.set(op.itemId, list)
+        if (
+          state === known &&
+          (unit(op.itemId).kind === 'exam' ||
+            op.op === 'correct_integrity' ||
+            ('assistance' in op && (disqualifies(op.assistance) || op.assistance === 'substantial')) ||
+            ('defense' in op && op.defense.outcome === 'not_demonstrated'))
+        )
+          protectedIds.add(op.itemId)
+      }
+    }
+    return byItem
+  }
+  const old = records(known)
+  if (!protectedIds.size) return []
+  const next = records(candidate)
+  return [...protectedIds].filter((id) =>
+    old.get(id)!.some((record, i) => !same(record, next.get(id)?.[i])),
+  )
 }

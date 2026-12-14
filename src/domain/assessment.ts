@@ -1,4 +1,4 @@
-import { calendarWeek, graceEnds } from './calendar'
+import { calendarWeek, addSevenDays } from './calendar'
 import { modules, units, type Unit, type Kind } from './catalog'
 import type { CourseState, Item } from './contracts'
 import { history, permanent, type AttemptView } from './integrity'
@@ -10,7 +10,7 @@ function timelyChain(views: AttemptView[], due: number, zone: string) {
     const submitted = Date.parse(view.attempt.submittedAt)
     eligible =
       view.substantive &&
-      (submitted <= due || (eligible && returned !== null && submitted <= graceEnds(returned, zone)))
+      (submitted <= due || (eligible && returned !== null && submitted <= addSevenDays(returned, zone)))
     returned = view.outcome === 'revision_required' ? view.attempt.reviewedAt : null
   }
   return eligible
@@ -41,7 +41,7 @@ function assessUnit(u: Unit, item: Item, now: number, zone: string) {
     timely: passed && eligible,
     graceUntil:
       eligible && latest?.outcome === 'revision_required' && latest.attempt.reviewedAt
-        ? graceEnds(latest.attempt.reviewedAt, zone)
+        ? addSevenDays(latest.attempt.reviewedAt, zone)
         : null,
   }
 }
@@ -140,15 +140,23 @@ export function assess(state: CourseState, now: string) {
   const weekly = rows.filter((r) => r.week === focusWeek)
   const recommended = state.nextAction ? index.get(state.nextAction) : undefined
   const open = ordered.filter((r) => !r.awaiting)
+  // All 37 units can pass individually but the weighted total can still be below 60.
+  // Prefer a retake with room to improve, accounting for the permanent cap on that ID.
+  const potential = (r: Result) => {
+    const weight = r.kind === 'exam' ? 30 : r.kind === 'lab' ? 35 / 4 : 25 / 24
+    return r.score === null ? 0 : (r.permanentCap - r.score) * weight
+  }
+  const retake =
+    !active.credited && active.passed === active.total
+      ? active.rows.filter((r) => potential(r) > 0).sort((a, b) => potential(b) - potential(a))[0]
+      : undefined
   const next =
     open.find((r) => r.debt) ??
     open.find((r) => r.item.status === 'revision_required') ??
+    retake ??
     (recommended && !recommended.passed && !recommended.awaiting ? recommended : undefined) ??
     open[0] ??
-    ordered[0] ??
-    (!active.credited
-      ? active.rows.filter((r) => r.score !== null).sort((a, b) => Number(a.score) - Number(b.score))[0]
-      : undefined)
+    ordered[0]
   const upcoming = ordered.filter((r) => !r.expired && !r.awaiting)
   const nextLesson = open.find((r) => r.kind === 'lesson')
   const credited = reports.every((r) => r.credited)

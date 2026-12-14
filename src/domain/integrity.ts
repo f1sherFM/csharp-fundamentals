@@ -72,7 +72,12 @@ export function permanent(views: AttemptView[]) {
 }
 
 type Variant = Pick<Submit, 'variantId' | 'assistance' | 'replacesAttemptId'>
-const variantKey = (id?: string) => id?.normalize('NFKC').trim().toLowerCase()
+const variantKey = (id?: string) =>
+  id
+    ?.normalize('NFKC')
+    .replace(/\p{Cf}/gu, '')
+    .trim()
+    .toLowerCase()
 export function newVariantRequired(kind: Kind, previous: AttemptView[], assistance?: Assistance) {
   const last = previous.at(-1)
   return (
@@ -157,20 +162,28 @@ export function grade(
 // Replaying an appeal may remove a pass. It can never create one without a fresh review.
 export function history(kind: Kind, item: Item): AttemptView[] {
   const corrections = new Map(item.corrections.map((c) => [c.attemptId, c.correctedAssistance]))
+  const withdrawn = new Set(item.corrections.flatMap((c) => c.withdrawn ?? []))
   const views: AttemptView[] = []
   for (const attempt of item.attempts) {
     const prior = permanent(views)
     const { outcome, score, substantive } = attempt
     const base = { attempt, outcome, score, substantive, permanentCap: prior, reasons: [] }
     if (attempt.op === 'submit_attempt') {
-      views.push({ ...base, assistance: attempt.assistance })
+      views.push({
+        ...base,
+        assistance: attempt.assistance,
+        permanentCap: Math.min(prior, limitFor(attempt.assistance)),
+      })
     } else if (attempt.op === 'legacy_attempt' || attempt.score === null) {
       views.push(base)
     } else {
       const assistance = corrections.get(attempt.attemptId) ?? attempt.assistance
       const calculated = caps(prior, assistance, attempt.defense.outcome, attempt.policyVersion)
       const effectiveScore = Math.min(attempt.rawScore, calculated.scoreCap)
-      const problem = variantError(kind, views, { ...attempt, assistance })
+      // Submission already validated variant reuse. Only appeals can change that verdict.
+      const problem = corrections.size
+        ? variantError(kind, views, { ...attempt, assistance })
+        : undefined
       const independentRequired = prior < 100 && assistance !== 'independent'
       const reasons: string[] = []
       if (calculated.permanentCap < 100)
@@ -180,8 +193,10 @@ export function history(kind: Kind, item: Item): AttemptView[] {
       if (attempt.defense.outcome === 'not_demonstrated') reasons.push('Защита не пройдена')
       if (problem) reasons.push(problem)
       if (independentRequired) reasons.push('Нужна самостоятельная пересдача')
+      if (withdrawn.has(attempt.attemptId)) reasons.push('Зачёт отозван. Нужна новая проверка')
       const pass =
         outcome === 'passed' &&
+        !withdrawn.has(attempt.attemptId) &&
         effectiveScore >= 60 &&
         !problem &&
         !independentRequired &&

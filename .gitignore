@@ -13,3 +13,5 @@ private/
 *teacher-context*.json
 *teacher-context*.md
 *teacher-patch*.json
+*.ics
+*teacher-patch*.md

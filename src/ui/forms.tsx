@@ -5,6 +5,7 @@ import type { Result } from '../domain/assessment'
 import { localInput, toUTC } from '../domain/calendar'
 import {
   assistanceSchema,
+  nonempty,
   outcomeSchema,
   verificationSchema,
   type Assistance,
@@ -80,11 +81,14 @@ export function ManualDialog({
   )
 }
 
-const assistOptions = assistanceSchema.options.map((a) => (
-  <option key={a} value={a}>
-    {assistanceLabels[a]}
-  </option>
-))
+const assistOptions = (row: Result) =>
+  assistanceSchema.options
+    .filter((a) => row.kind !== 'exam' || a !== 'substantial')
+    .map((a) => (
+      <option key={a} value={a}>
+        {assistanceLabels[a]}
+      </option>
+    ))
 function DefenseFields({
   row,
   defense,
@@ -160,6 +164,7 @@ export function AttemptDialog({
   const [defense, setDefense] = useState('')
   const [verification, setVerification] = useState('')
   const [outcome, setOutcome] = useState('')
+  const [substantive, setSubstantive] = useState(pending ? (pending.substantive ? 'yes' : 'no') : '')
   const [rubric, setRubric] = useState<Partial<Rubric>>({})
   const [time] = useState(() => localInput(new Date().toISOString(), timezone))
   const failed = defense === 'not_demonstrated'
@@ -170,11 +175,12 @@ export function AttemptDialog({
   const total = criterionKeys.reduce((n, k) => n + (rubric[k] ?? 0), 0)
   const score = Math.min(limit, total)
   const canPass =
-    lesson ||
-    (!blocked &&
-      defense === 'demonstrated' &&
-      score >= 60 &&
-      (row.permanentCap === 100 || assistance === 'independent'))
+    substantive === 'yes' &&
+    (lesson ||
+      (!blocked &&
+        defense === 'demonstrated' &&
+        score >= 60 &&
+        (row.permanentCap === 100 || assistance === 'independent')))
   const newVariant = newVariantRequired(row.kind, previous, assistance || undefined)
   const limits = weights(row.kind)
   const needPractice = row.kind === 'lab' || row.kind === 'exam'
@@ -218,8 +224,8 @@ export function AttemptDialog({
       defense: {
         outcome: failed ? 'not_demonstrated' : 'demonstrated',
         evidence:
-          value(data, 'defenseEvidence') +
-          (needPractice ? '\nПрактика: ' + value(data, 'practical') : ''),
+          nonempty.parse(value(data, 'defenseEvidence')) +
+          (needPractice ? '\nПрактика: ' + nonempty.parse(value(data, 'practical')) : ''),
       },
     }
   }
@@ -278,10 +284,16 @@ export function AttemptDialog({
                 <option disabled value="">
                   Выберите уровень
                 </option>
-                {assistOptions}
+                {assistOptions(row)}
               </select>
             </label>
           </div>
+          {row.kind === 'exam' && (
+            <p className="notice warning">
+              На экзамене нельзя пользоваться подсказками. Учитывайте только заранее разрешённые
+              инструменты. Запрещённую помощь фиксируйте при наличии подтверждения.
+            </p>
+          )}
           {newVariant && (
             <p className="notice warning">
               Нужен новый вариант с теми же целями. Ссылка на предыдущую попытку сохранится
@@ -323,10 +335,13 @@ export function AttemptDialog({
           <select
             name="substantive"
             required
-            defaultValue={pending ? (pending.substantive ? 'yes' : 'no') : ''}
+            value={substantive}
+            onChange={(e) => setSubstantive(e.target.value)}
           >
             <option value="">Выберите вариант</option>
-            <option value="yes">Содержательная попытка</option>
+            <option value="yes" disabled={pending?.substantive === false}>
+              Содержательная попытка
+            </option>
             <option value="no">Пустая или несодержательная</option>
           </select>
         </label>
@@ -400,7 +415,7 @@ export function AttemptDialog({
               <option value="revision_required">На доработку</option>
             </select>
           </label>
-          {lesson && outcome === 'passed' && (
+          {lesson && canPass && outcome === 'passed' && (
             <label className="check">
               <input type="checkbox" required />
               Обсуждены теория, самостоятельная практика и контрольное объяснение. Задачи оцениваются
@@ -482,7 +497,7 @@ export function AppealDialog({ row, close }: { row: Result; close: () => void })
         Исправленный уровень помощи
         <select name="assistance" required defaultValue="">
           <option value="">Выберите классификацию</option>
-          {assistOptions}
+          {assistOptions(row)}
         </select>
       </label>
       <label>

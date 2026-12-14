@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BookOpen, ChevronRight, Search, SlidersHorizontal } from 'lucide-react'
 import { counts, type ModuleReport, type Result } from '../domain/assessment'
+import { addSevenDays } from '../domain/calendar'
 import { kinds, modules } from '../domain/catalog'
 import { chatFor, promptFor } from '../application/teacher'
 import { useCourse, shortDate, localTime } from './session'
@@ -134,6 +135,7 @@ export function Assignments({ query }: { query: string }) {
   const search = (filters.get('q') ?? '').trim().toLowerCase()
   const at = Number(filters.get('at'))
   const match = (name: string, value: string) => !filters.get(name) || filters.get(name) === value
+  const nextWeek = filters.get('due') === 'soon' ? addSevenDays(now, state.timezone) : 0
   const list = report.rows.filter((r) => {
     if (at && r.due !== at) return false
     if (!match('module', r.moduleId) || !match('type', r.kind) || !match('status', r.item.status))
@@ -147,7 +149,7 @@ export function Assignments({ query }: { query: string }) {
       case 'week':
         return r.week === report.focusWeek
       case 'soon':
-        return !r.expired && !r.passed && r.due <= Date.parse(now) + 7 * 86400000
+        return !r.expired && !r.passed && r.due <= nextWeek
       case 'moved':
         return r.item.transfers.length > 0
       default:

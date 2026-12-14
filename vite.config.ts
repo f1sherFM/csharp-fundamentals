@@ -24,6 +24,7 @@ export default defineConfig({
     },
   ],
   build: {
+    license: { fileName: 'LICENSES.txt' },
     rolldownOptions: {
       output: {
         codeSplitting: {

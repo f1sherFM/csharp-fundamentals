@@ -4,6 +4,7 @@ import { Repository, type Snapshot } from './persistence/database'
 import { errorMessage } from './application/validation'
 import { SessionContext, go, download, type Session } from './ui/session'
 import { Guide, Logo } from './ui/common'
+import { ArchiveList } from './ui/backup'
 import { Setup } from './ui/setup'
 import { Cabinet } from './ui/cabinet'
 import './ui/base.css'
@@ -52,6 +53,11 @@ function Failure({ error }: { error: string }) {
           </button>
         </div>
         {problem && <p role="alert">{problem}</p>}
+        <p className="muted text-sm">
+          Если доступен архив, скачайте последнюю исправную копию. Откройте кабинет в другом профиле
+          браузера и выберите «Восстановить из копии».
+        </p>
+        <ArchiveList repository={repository} />
       </div>
     </main>
   )
@@ -170,8 +176,8 @@ function App() {
     create: (settings) => write(() => repository.create(settings), 'Курс настроен', true),
     restore: (input, confirmed) =>
       write(() => repository.restore(snapshot, input, confirmed), 'Профиль восстановлен', true),
-    save: (change, admin) =>
-      write(() => repository.save(snapshot, change, admin), 'Изменения сохранены'),
+    save: (change, confirmed) =>
+      write(() => repository.save(snapshot, change, confirmed), 'Изменения сохранены'),
   }
   return (
     <SessionContext.Provider value={session}>

@@ -6,6 +6,9 @@ import { readFile } from 'node:fs/promises'
 const types: Record<string, string> = {
   '.html': 'text/html;charset=utf-8',
   '.webmanifest': 'application/manifest+json',
+  '.md': 'text/markdown;charset=utf-8',
+  '.txt': 'text/plain;charset=utf-8',
+  '.json': 'application/json',
   '.js': 'application/javascript',
   '.css': 'text/css',
   '.woff2': 'font/woff2',

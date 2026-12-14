@@ -68,6 +68,37 @@ describe('Политика 1.2', () => {
     expect(() => record(profile(), { ...r, assistanceEvidence: ' ' })).toThrow()
     expect(record(profile(), submit(r)).items[itemId].status).toBe('submitted')
   })
+  it('подтверждение факта списывания обязательно отдельно от защиты и полномочий', () => {
+    const first = copied({ itemId: lab })
+    const plan = preparePatch(profile(), patch(profile(), first), at)
+    expect(() => confirmChange(plan, { admin: true, practical: true })).toThrow('Списание подтверждено')
+    expect(() => confirmChange(plan, { copy: true })).toThrow('практической')
+    const done = confirmChange(plan, { copy: true, practical: true })
+    expect(done.items[lab].status).toBe('revision_required')
+    const manual = prepareManual(profile(), [submit(first)], 'Сообщение студента', at)
+    expect(() => confirmChange(manual)).toThrow('Списание подтверждено')
+    const prior = review()
+    const corrected = prepareManual(
+      record(profile(), prior),
+      [
+        {
+          op: 'correct_integrity',
+          itemId: task,
+          attemptId: prior.attemptId,
+          correctedAssistance: 'confirmed_copy',
+          reason: 'Исправление',
+          evidence: 'Признание',
+        },
+      ],
+      'Исправление',
+      at,
+    )
+    expect(() => confirmChange(corrected, { admin: true })).toThrow('Списание подтверждено')
+    expect(() => confirmChange(corrected, { copy: true })).toThrow('администратор')
+    expect(confirmChange(corrected, { admin: true, copy: true }).items[task].status).toBe(
+      'revision_required',
+    )
+  })
   it('защита не отменяет списывание, содержательность запрещена', () => {
     expect(() => record(profile(), copied({ outcome: 'passed' }))).toThrow()
     expect(() => record(profile(), copied({ substantive: true }))).toThrow()
@@ -125,8 +156,8 @@ describe('Политика 1.2', () => {
       evidence: 'Представлены исходники и объяснение',
     } as const
     const plan = prepareManual(state, [appeal], appeal.reason, at)
-    expect(() => confirmChange(plan, false)).toThrow()
-    const corrected = confirmChange(plan, true)
+    expect(() => confirmChange(plan, { admin: false })).toThrow()
+    const corrected = confirmChange(plan, { admin: true })
     expect(corrected.items[task].attempts).toEqual(state.items[task].attempts)
     expect(corrected.auditLog[1].corrections[0]).toMatchObject({
       from: 'confirmed_copy',
@@ -152,5 +183,86 @@ describe('Политика 1.2', () => {
     })
     expect(result(s, unit(task), at)).toMatchObject({ passed: false, score: 59, permanentCap: 74 })
     expect(s.items[task].attempts[0].score).toBe(100)
+  })
+})
+
+describe('Проверки путей обхода', () => {
+  it('повторная апелляция не возобновляет отозванный зачёт', () => {
+    const initial = review()
+    const appeal = {
+      op: 'correct_integrity',
+      itemId: task,
+      attemptId: initial.attemptId,
+      correctedAssistance: 'confirmed_copy',
+      reason: 'Исправление',
+      evidence: 'Факты проверки',
+    } as const
+    const revoked = record(profile(), initial, appeal)
+    const corrected = record(revoked, { ...appeal, correctedAssistance: 'independent' })
+    const restored = previewRestore(backup(corrected)).state
+    expect(result(restored, unit(task), at)).toMatchObject({
+      score: 100,
+      passed: false,
+      permanentCap: 100,
+    })
+    expect(record(restored, retry(initial, 100)).items[task].status).toBe('passed')
+  })
+  it('апелляция на раннюю попытку пересчитывает более поздние оценки, оставляя исходные', () => {
+    const first = review({ outcome: 'revision_required' })
+    const last = retry(first, 100)
+    const corrected = record(profile(), first, last, {
+      op: 'correct_integrity',
+      itemId: task,
+      attemptId: first.attemptId,
+      correctedAssistance: 'confirmed_copy',
+      reason: 'Признание',
+      evidence: 'Запись проверки',
+    })
+    const views = history('practice', corrected.items[task])
+    expect(views.map((v) => v.score)).toEqual([59, 74])
+    expect(views.map((v) => v.attempt.score)).toEqual([100, 100])
+    expect(views.at(-1)?.outcome).toBe('passed')
+  })
+  it('запрещает повторить готовый вариант через невидимые символы', () => {
+    const first = copied()
+    expect(() =>
+      record(profile(), first, retry(first, 74, { variantId: first.variantId + '\u200b' })),
+    ).toThrow('новый вариант')
+    expect(() => record(profile(), review({ assistanceEvidence: '\u200d' }))).toThrow()
+  })
+  it('на экзамене нельзя согласовать помощь с реализацией', () => {
+    expect(() =>
+      record(profile(), review({ itemId: exam, assistance: 'substantial', score: 85 })),
+    ).toThrow('запрещена')
+  })
+  it('декларация ограничивает ID сразу', () => {
+    const pending = record(profile(), submit(copied()))
+    expect(result(pending, unit(task), at)).toMatchObject({
+      permanentCap: 74,
+      awaiting: true,
+      debt: true,
+    })
+  })
+  it('пустая сдача не становится содержательной при проверке', () => {
+    const r = review()
+    expect(() => record(profile(), { ...submit(r), substantive: false }, r)).toThrow('Пустая попытка')
+  })
+  it('невозможно очистить попытки настройкой календаря в одном пакете', () => {
+    expect(() =>
+      prepareManual(
+        profile(),
+        [
+          copied({ submittedAt: '2026-12-01T10:00:00Z', reviewedAt: '2026-12-01T10:00:00Z' }),
+          { op: 'configure_course', startDate: '2026-12-21', timezone: 'UTC' },
+        ],
+        'Смена',
+        '2026-12-02T10:00:00Z',
+      ),
+    ).toThrow('отдельной операцией')
+  })
+  it.each([lab, exam])('практическая часть %s подтверждается при финализации', (itemId) => {
+    const plan = preparePatch(profile(), patch(profile(), review({ itemId })), at)
+    expect(() => confirmChange(plan, { practical: false })).toThrow('практической')
+    expect(confirmChange(plan, { practical: true }).items[itemId].status).toBe('passed')
   })
 })

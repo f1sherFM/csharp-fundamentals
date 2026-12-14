@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie'
-import { previewRestore, serializeBackup, validateState } from '../application/backup'
-import { confirmChange, type Change } from '../application/changes'
+import { lostRestrictions, previewRestore, serializeBackup, validateState } from '../application/backup'
+import { confirmChange, type Change, type Confirmations } from '../application/changes'
 import { createCourse } from '../domain/course'
 import { requireThat } from '../domain/integrity'
 import type { CourseState } from '../domain/contracts'
@@ -21,7 +21,15 @@ class CourseDB extends Dexie {
     super(name)
     this.version(1).stores({ profiles: 'id' })
     // Preserve old bytes. Semantic changes require an explicit, previewed restore.
-    this.version(2).stores({ archives: 'id,at' })
+    this.version(2)
+      .stores({ archives: 'id,at' })
+      .upgrade(async (tx) => {
+        // v1 rows may predate the cross-tab token. Do not touch the actual profile.
+        const table = tx.table<Partial<Row>, string>('profiles')
+        await table.toCollection().modify((row) => {
+          if (!row.token) row.token = crypto.randomUUID()
+        })
+      })
   }
 }
 export class Repository {
@@ -49,16 +57,47 @@ export class Repository {
   async create(settings: Settings): Promise<Snapshot> {
     return this.write(null, createCourse(settings))
   }
-  async save(snapshot: Snapshot, change: Change, admin: boolean): Promise<Snapshot> {
+  async save(snapshot: Snapshot, change: Change, confirmed?: Confirmations): Promise<Snapshot> {
     requireThat(snapshot.state === change.before, 'Предпросмотр устарел. Повторите операцию.')
     if (change.duplicate) return snapshot
-    const state = confirmChange(change, admin)
+    const state = confirmChange(change, confirmed)
     return this.write(snapshot.token, state)
   }
   async restore(snapshot: Snapshot, input: unknown, confirmed: boolean): Promise<Snapshot> {
     requireThat(confirmed, 'Подтвердите восстановление после просмотра.')
     const { state, migration } = previewRestore(input)
-    return this.write(snapshot.token, state, { source: input, migration })
+    const ensureContinuity = (known: CourseState) => {
+      const lost = lostRestrictions(known, state)
+      requireThat(
+        !lost.length,
+        'Копия этого профиля теряет историю ограничений или вариантов (' +
+          lost.join(', ') +
+          '). Выберите копию с сохранённой историей. Классификацию можно исправить через апелляцию.',
+      )
+    }
+    if (snapshot.state) ensureContinuity(snapshot.state)
+    // After switching profiles the most recent local history is in the archive.
+    if (snapshot.state?.stateId !== state.stateId) {
+      for (const row of await this.archives()) {
+        const data = row.data
+        if (
+          data &&
+          typeof data === 'object' &&
+          'state' in data &&
+          data.state &&
+          typeof data.state === 'object' &&
+          'stateId' in data.state &&
+          data.state.stateId === state.stateId
+        ) {
+          ensureContinuity(previewRestore(data).state)
+        }
+      }
+    }
+    // A migration of the open database already saves its original via stored.data.
+    return this.write(snapshot.token, state, {
+      source: input,
+      migration: input === snapshot.pendingMigration ? null : migration,
+    })
   }
   private async write(
     expected: string | null,

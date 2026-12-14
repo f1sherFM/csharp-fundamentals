@@ -136,7 +136,7 @@ export function UnitPage({ id }: { id: string }) {
   const date = (utc: string) => localTime(utc, state.timezone)
   async function start() {
     try {
-      await save(prepareManual(state, [{ op: 'start_item', itemId: id }], 'Студент начал работу'), false)
+      await save(prepareManual(state, [{ op: 'start_item', itemId: id }], 'Студент начал работу'))
     } catch (e) {
       setError(errorMessage(e))
     }

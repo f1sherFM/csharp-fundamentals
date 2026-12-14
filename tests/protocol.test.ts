@@ -4,8 +4,10 @@ import { describe, it, expect } from 'vitest'
 import { preparePatch, prepareManual } from '../src/application/changes'
 import { backup, previewRestore, validateState } from '../src/application/backup'
 import { parseJSON, PATCH_LIMIT } from '../src/application/validation'
-import { markdown, teacherContext } from '../src/application/teacher'
+import { markdown, teacherContext, promptFor } from '../src/application/teacher'
 import { Repository } from '../src/persistence/database'
+import { result } from '../src/domain/assessment'
+import { unit } from '../src/domain/catalog'
 import { transact } from '../src/domain/course'
 import {
   at,
@@ -113,6 +115,20 @@ describe('Teacher Patch', () => {
     expect(markdown(teacherContext(state, at, 'M01', [task], true))).not.toContain('<script>')
     expect(() => teacherContext(state, at, 'M02', [task])).toThrow()
   })
+  it('запрос на проверку ожидающего экзамена не выдаёт следующий вариант', () => {
+    const itemId = 'M01-EXAM'
+    const state = record(profile(), submit(review({ itemId })))
+    const prompt = promptFor(result(state, unit(itemId), at))
+    expect(prompt).not.toContain('Подготовь новый вариант')
+    expect(prompt).toContain('Сохрани attemptId')
+    expect(prompt).toContain('защиту')
+    expect(prompt).toContain('executionEvidence')
+  })
+  it('до первого срока в Markdown нет неопределённой доли 0/0', () => {
+    const text = markdown(teacherContext(profile(), '2026-12-17T00:00:00Z', 'M01', [task]))
+    expect(text).toContain('по истёкшим срокам —')
+    expect(text).not.toContain('0/0')
+  })
   it('битый JSON, лимит в байтах', () => {
     expect(() => parseJSON('{"ops"', PATCH_LIMIT)).toThrow()
     expect(() => parseJSON('"абв"', 6)).toThrow()
@@ -208,22 +224,18 @@ describe('Dexie и конкурирующие изменения', () => {
     const first = await db.create(start)
     const stale = await db.load()
     const change = prepareManual(first.state!, [{ op: 'start_item', itemId: task }], 'Старт')
-    const saved = await db.save(first, change, false)
+    const saved = await db.save(first, change)
     db.close()
     const reopened = new Repository(name)
     expect(await reopened.load()).toEqual(saved)
     await expect(
-      reopened.save(
-        stale,
-        prepareManual(stale.state!, [{ op: 'start_item', itemId: lesson }], 'Старт'),
-        false,
-      ),
+      reopened.save(stale, prepareManual(stale.state!, [{ op: 'start_item', itemId: lesson }], 'Старт')),
     ).rejects.toThrow('вкладке')
     await expect(reopened.restore(saved, backup(first.state!), false)).rejects.toThrow()
     expect(await reopened.archives()).toHaveLength(0)
     const replacement = await reopened.restore(saved, backup(first.state!), true)
     expect(replacement.state).toEqual(first.state)
-    await expect(reopened.save(first, change, false)).rejects.toThrow('вкладке')
+    await expect(reopened.save(first, change)).rejects.toThrow('вкладке')
     expect((await reopened.archives())[0].data).toEqual(backup(saved.state!))
     reopened.close()
   })

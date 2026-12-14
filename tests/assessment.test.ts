@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { units, modules, unit, byId } from '../src/domain/catalog'
 import { assess, result, mark, modulePoints, displayScore } from '../src/domain/assessment'
-import { calendarWeek, deadline, graceEnds, localInput, toUTC } from '../src/domain/calendar'
+import { calendarWeek, deadline, addSevenDays, localInput, toUTC } from '../src/domain/calendar'
 import { createCourse } from '../src/domain/course'
 import { prepareManual } from '../src/application/changes'
 import { at, profile, record, review, start, task, submit, now, copied, retry } from './fixtures'
@@ -72,6 +72,29 @@ describe('Каталог и формулы', () => {
     expect(r.finalScore).toBe(100)
     expect(r.next).toBeUndefined()
   })
+  it.each([
+    [575, false],
+    [576, true],
+  ] as const)('порог 60 при 37 поздних зачётах, надбавка %i', (gain, credited) => {
+    let extra: number = gain
+    const late: Operation[] = complete.slice(0, 37).map((op) => {
+      if (op.op !== 'review_attempt') throw new Error('В примере ожидается проверка')
+      const times = { submittedAt: at, reviewedAt: at }
+      if (op.score === null) return { ...op, ...times }
+      const kind = unit(op.itemId).kind
+      const bonus = kind === 'practice' ? Math.min(extra, 40) : 0
+      extra -= bonus
+      const rubric =
+        kind === 'lab' ? { ...op.rubric, correctness: 0 } : { ...op.rubric, correctness: 10 + bonus }
+      return { ...op, ...times, score: 60 + bonus, rawScore: 60 + bonus, rubric }
+    })
+    const summary = assess(record(profile(), ...late), at)
+    const m = summary.reports[0]
+    expect(displayScore(m.score)).toBe('60,0')
+    expect(m).toMatchObject({ passed: 37, timely: 0, final: true, credited })
+    expect(summary.active.id).toBe(credited ? 'M02' : 'M01')
+    expect(summary.next?.id).toBe(credited ? 'M02-L01' : 'M01-EXAM')
+  })
   it('высокий средний не закрывает долг, блокировка следующего модуля', () => {
     const r = assess(
       record(profile(), ...complete.filter((o) => 'itemId' in o && o.itemId !== task)),
@@ -118,7 +141,7 @@ describe('Календарь', () => {
     const spring = { startDate: '2027-03-08', timezone }
     expect(deadline(spring, 1)).toBe('2027-03-15T03:59:59.999Z')
     expect(deadline({ ...spring, startDate: '2027-11-01' }, 1)).toBe('2027-11-08T04:59:59.999Z')
-    expect(graceEnds('2027-03-10T12:00:00Z', timezone)).toBe(Date.parse('2027-03-17T11:00:00Z'))
+    expect(addSevenDays('2027-03-10T12:00:00Z', timezone)).toBe(Date.parse('2027-03-17T11:00:00Z'))
     expect(() => toUTC('2027-03-14T02:05', timezone)).toThrow()
     expect(() => toUTC('2027-11-07T01:05', timezone)).toThrow()
     expect(localInput('2027-03-15T03:59:00Z', timezone)).toBe('2027-03-14T23:59:00')

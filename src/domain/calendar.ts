@@ -60,6 +60,6 @@ export function toUTC(input: string, timezone: string) {
   }
 }
 
-export function graceEnds(returned: string, timezone: string) {
+export function addSevenDays(returned: string, timezone: string) {
   return Temporal.Instant.from(returned).toZonedDateTimeISO(timezone).add({ days: 7 }).epochMilliseconds
 }

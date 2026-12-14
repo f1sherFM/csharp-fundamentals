@@ -516,3 +516,11 @@
     max-width: 65px;
   }
 }
+.reference-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.reference-files a {
+  font-size: 0.79rem;
+}
