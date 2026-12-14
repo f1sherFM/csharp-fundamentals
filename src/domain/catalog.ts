@@ -1,4 +1,4 @@
-import data from '../../content/curriculum.json'
+import data from '../../content/curriculum.json' with { type: 'json' }
 
 export const COURSE = 'csharp-fundamentals'
 export const CATALOG = '1.0.0'

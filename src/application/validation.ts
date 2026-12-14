@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '../domain/zod'
 import { requireThat } from '../domain/integrity'
 
 export const PATCH_LIMIT = 5 * 1024 * 1024

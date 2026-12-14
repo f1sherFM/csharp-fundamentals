@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '../domain/zod'
 import { CATALOG, COURSE, POLICY, SCHEMA } from '../domain/catalog'
 import {
   auditSchema,

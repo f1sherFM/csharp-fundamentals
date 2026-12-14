@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod'
 import { byId, CATALOG, COURSE, POLICY, SCHEMA } from './catalog'
 import { isTimezone, monday } from './calendar'
 
