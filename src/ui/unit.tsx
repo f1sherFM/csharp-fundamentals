@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +16,8 @@ import { kinds } from '../domain/catalog'
 import { assistanceLabels, criteria, weights, criterionKeys } from '../domain/integrity'
 import { useCourse, useSession, localTime } from './session'
 import { Badge, Copy, Empty, ErrorBox, ItemRow, icons } from './common'
+import { findLecture } from './lecture-loader'
+import { hasPracticeBrief, PracticeBrief } from './practice'
 import { ReviewInfo, VerificationInfo } from './changes'
 import { AppealDialog, AttemptDialog, TransferDialog } from './forms'
 
@@ -131,8 +133,10 @@ export function UnitPage({ id }: { id: string }) {
   const { kind, moduleId, attempts, item } = row
   const Icon = icons[kind]
   const lesson = kind === 'lesson'
+  const LocalLecture = lesson ? findLecture(id) : undefined
+  const localPractice = (kind === 'practice' || kind === 'lab') && hasPracticeBrief(id)
   const module = report.reports.find((m) => m.id === moduleId)!
-  const prompt = promptFor(row)
+  const prompt = promptFor(row, Boolean(LocalLecture) || localPractice)
   const date = (utc: string) => localTime(utc, state.timezone)
   async function start() {
     try {
@@ -165,8 +169,8 @@ export function UnitPage({ id }: { id: string }) {
         <h1>{row.title}</h1>
         <p className="muted">
           Неделя {row.week}
-          {row.minutes ? ' · ' + row.minutes + ' мин' : ''} · Сдать до {date(item.effectiveDueAt)} ·{' '}
-          {state.timezone}
+          {LocalLecture ? ' · 60–80 мин с практикой' : row.minutes ? ' · ' + row.minutes + ' мин' : ''} ·
+          Сдать до {date(item.effectiveDueAt)} · {state.timezone}
         </p>
         {row.scope && (
           <p>
@@ -233,12 +237,29 @@ export function UnitPage({ id }: { id: string }) {
         </div>
         <ErrorBox message={error} />
       </section>
+      {LocalLecture && (
+        <Suspense fallback={<p role="status">Загружаем лекцию…</p>}>
+          <LocalLecture />
+        </Suspense>
+      )}
       <div className="detail-grid">
         <div className="stack">
+          {lesson && (
+            <section className="panel">
+              <h2>Практика занятия</h2>
+              {module.rows
+                .filter((r) => r.lessonId === id)
+                .map((r) => (
+                  <ItemRow key={r.id} row={r} compact />
+                ))}
+            </section>
+          )}
+          {localPractice && <PracticeBrief id={id} />}
           <section className="panel stack">
             <h2 className="flex items-center gap-2">
               <MessageSquareText />
-              Чат {chatFor(row)}
+              {LocalLecture || localPractice ? 'Консультация и проверка · ' : 'Чат '}
+              {chatFor(row)}
             </h2>
             <p className="muted text-sm">
               Приложите свежий Teacher Context. Код и тестовые примеры передавайте только в выбранном
@@ -250,16 +271,6 @@ export function UnitPage({ id }: { id: string }) {
             </details>
             <Copy label="Скопировать запрос" text={prompt} />
           </section>
-          {lesson && (
-            <section className="panel">
-              <h2>Практика занятия</h2>
-              {module.rows
-                .filter((r) => r.lessonId === id)
-                .map((r) => (
-                  <ItemRow key={r.id} row={r} compact />
-                ))}
-            </section>
-          )}
           <section className="panel">
             <h2>История попыток · {attempts.length}</h2>
             <Attempts row={row} />
