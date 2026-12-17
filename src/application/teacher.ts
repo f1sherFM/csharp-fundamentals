@@ -192,7 +192,7 @@ export function chatFor(u: Unit) {
       ? '08 · Экзамены'
       : u.moduleId.slice(1) + ' · ' + modules.find((m) => m.id === u.moduleId)?.title
 }
-export function promptFor(row: Result) {
+export function promptFor(row: Result, hasLocalMaterial = false) {
   const item = row.id + ' «' + row.title + '»'
   const role = {
     lesson:
@@ -229,7 +229,11 @@ export function promptFor(row: Result) {
       ? 'Проверь сданную работу ' +
         item +
         '. Сохрани attemptId, submittedAt и данные варианта из контекста.'
-      : role,
+      : hasLocalMaterial
+        ? 'Изучаю ' +
+          item +
+          ' по материалам LMS. Условие или вопрос и мою попытку приложу отдельно. Помоги разобраться и подготовиться к проверке без готового решения.'
+        : role,
     verification,
     !row.awaiting && row.latest && row.kind !== 'lesson'
       ? 'Это повторная сдача. Проверь историю и постоянный предел, при необходимости дай новый вариант и укажи replacesAttemptId.'

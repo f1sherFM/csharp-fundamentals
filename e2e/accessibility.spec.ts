@@ -29,6 +29,9 @@ test('axe · первичная настройка, обзор, диалог п�
   await route(page, 'overview')
   await expect(title(page, 'Обзор')).toBeVisible()
   await audit(page, 'Тёмный обзор')
+  await route(page, 'unit/M01-L04')
+  await expect(page.getByRole('article', { name: 'Лекция' })).toBeVisible()
+  await audit(page, 'Лекция в тёмной теме')
 })
 test('axe · узкий экран, программа, календарь и управление данными', async ({ page }) => {
   test.setTimeout(90000)
@@ -50,4 +53,7 @@ test('axe · узкий экран, программа, календарь и у
     )
     await audit(page, path)
   }
+  await route(page, 'unit/M01-L04')
+  await expect(page.getByRole('article', { name: 'Лекция' })).toBeVisible()
+  await audit(page, 'Лекция на узком экране')
 })

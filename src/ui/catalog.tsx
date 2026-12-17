@@ -4,6 +4,8 @@ import { counts, type ModuleReport, type Result } from '../domain/assessment'
 import { addSevenDays } from '../domain/calendar'
 import { kinds, modules } from '../domain/catalog'
 import { chatFor, promptFor } from '../application/teacher'
+import { findLecture } from './lecture-loader'
+import { hasPracticeBrief } from './practice'
 import { useCourse, shortDate, localTime } from './session'
 import { Copy, Heading, Progress, ItemRow, statusLabels, Empty } from './common'
 
@@ -36,7 +38,7 @@ function CurriculumEntry({ row }: { row: Result }) {
       <Copy
         small
         label={'Скопировать запрос · ' + row.id + ' · ' + chatFor(row)}
-        text={promptFor(row)}
+        text={promptFor(row, Boolean(findLecture(row.id)) || hasPracticeBrief(row.id))}
       />
     </div>
   )
@@ -70,8 +72,8 @@ export function Program({ moduleId }: { moduleId: string }) {
           </p>
         )}
         <p className="muted text-sm">
-          Кнопка справа от каждой работы копирует запрос для преподавателя. Открытие материала не меняет
-          прогресс.
+          Откройте работу, чтобы прочитать материалы. Кнопка справа копирует запрос для консультации или
+          получения задания, если условие ещё не добавлено.
         </p>
       </section>
       {active.weeks.map((week) => {
